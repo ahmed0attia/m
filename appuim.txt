@@ -1,0 +1,79 @@
+//tests/driver.py
+
+from appium import webdriver
+
+def get_driver(no_reset=False):
+    desired_caps = {
+        "platformName": "Android",
+        "deviceName": "Android Emulator",
+        "automationName": "UiAutomator2",
+        "appPackage": "com.example.laza_clean",
+        "appActivity": ".MainActivity",
+        "noReset": no_reset
+    }
+
+    driver = webdriver.Remote(
+        "http://127.0.0.1:4723/wd/hub",
+        desired_caps
+    )
+    driver.implicitly_wait(10)
+    return driver
+
+
+//Test 1 – Login End-to-End
+
+import time
+from driver import get_driver
+
+def test_login_success():
+    driver = get_driver(no_reset=False)
+
+    # Email
+    email = driver.find_element("android.widget.EditText", "Email")
+    email.send_keys("test@appium.com")
+
+    # Password
+    password = driver.find_elements("android.widget.EditText")[1]
+    password.send_keys("123456")
+
+    # Login button
+    driver.find_element("android.widget.Button", "Login").click()
+
+    time.sleep(3)
+
+    # Verify Home screen
+    assert driver.find_element("android.widget.TextView", "Laza Store")
+
+    driver.quit()
+
+
+//Add to Cart Flow
+
+import time
+from driver import get_driver
+
+def test_add_product_to_cart():
+    driver = get_driver(no_reset=True)
+
+    time.sleep(5)
+
+    # Open first product
+    driver.find_elements("android.widget.ImageView")[0].click()
+
+    # Add to Cart
+    driver.find_element("android.widget.Button", "Add to Cart").click()
+
+    time.sleep(2)
+
+    # Open cart icon
+    driver.find_element("android.widget.ImageButton").click()
+
+    time.sleep(2)
+
+    # Check item exists
+    assert driver.find_element("android.widget.TextView")
+
+    driver.quit()
+
+
+//
